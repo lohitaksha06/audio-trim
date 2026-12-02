@@ -247,7 +247,23 @@ majority-class baseline stated rather than implied.
 ## Figure
 - outputs\figures\explain_saliency.png
 
-## 11. Limitations
+## 11. All four trained models (summary)
+
+| Model | Trained on | Result | Verdict |
+| --- | --- | --- | --- |
+| Diagnoser | VoiceBank-DEMAND + DEMAND mixtures | 2.09 dB SNR MAE (test), +0.38 dB seen/unseen gap | **works** |
+| Denoiser | same mixtures, clean reference | **+7.69 dB** SI-SDR (unseen speakers) | **works** |
+| Declipper | clean speech hard-clipped | −0.10 dB SI-SDR (no gain) | **negative result**: magnitude masking cannot recover phase |
+| Router | oracle over 4 pipelines | 38.75% oracle agreement | **weak**: declipper adds no gain, choices near-tied |
+
+The diagnoser and denoiser are genuine, working models. The declipper is an honest
+negative result: clipping distorts phase as well as magnitude, and a mask that reuses
+the clipped phase cannot undo it — the shipped cubic-Hermite declipper (time domain)
+remains the working baseline. The router is weak for the same reason: with the
+declipper contributing no gain, "denoise" and "both" are nearly tied and the tree
+cannot separate them.
+
+## 12. Limitations
 
 - The test split uses the 2 official unseen speakers and is speaker-disjoint from train/val.
 - Splits are speaker-disjoint but **not noise-disjoint**. A noise recording can appear in both train and validation, so the score is optimistic for unseen noise types.
@@ -260,7 +276,7 @@ majority-class baseline stated rather than implied.
 - LIME and SHAP are optional. The guaranteed explanation is gradient saliency, which is a local linear approximation and can be noisy for a BatchNorm CNN.
 - DC offset is measured only for audio files that are reachable from the manifest; demo manifests use `memory://` paths and report no DC.
 
-## 12. Reproduction
+## 13. Reproduction
 
 Full real-data pipeline:
 

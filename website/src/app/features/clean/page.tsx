@@ -25,24 +25,24 @@ const MODELS = [
   },
   {
     name: "Denoiser",
-    job: "Conv-GRU mask that removes stationary noise",
+    job: "U-Net magnitude mask that removes stationary noise",
     data: "The same mixtures, cleaned against their clean reference",
-    metric: "SI-SDR, STOI, PESQ",
-    status: "not trained yet",
+    metric: "SI-SDR improvement (unseen speakers)",
+    status: "trained · +7.69 dB SI-SDR",
   },
   {
     name: "Declipper",
     job: "Small U-Net that restores flat-topped peaks",
     data: "Clean speech hard-clipped at known levels",
     metric: "SI-SDR vs cubic-spline baseline",
-    status: "not trained yet",
+    status: "trained · no gain (phase limit)",
   },
   {
     name: "Router",
     job: "Decision tree over the diagnoser that picks the repair chain",
     data: "Labelled by oracle search over the candidate pipelines",
     metric: "Agreement with the oracle",
-    status: "not trained yet",
+    status: "trained · 39% oracle agreement",
   },
 ];
 
@@ -613,12 +613,15 @@ export default function CleanPage() {
               </div>
 
               <p className="mt-4 max-w-2xl text-[0.8125rem] leading-snug text-white/40">
-                The diagnoser is trained and measured: on the two unseen test speakers it predicts SNR
-                to within <span className="text-white/70">2.09 dB</span> mean error (the DSP estimate
-                here scores 4.91 dB), tracks the true SNR at 0.945 correlation, and its seen-vs-unseen
-                gap is +0.38 dB — small enough that it is learning the damage, not the voices. The
-                denoiser, declipper and router are not trained yet; their scores will replace
-                &ldquo;not trained yet&rdquo; when the runs finish.
+                All four models are trained and measured on held-out speakers. The diagnoser predicts
+                SNR to within <span className="text-white/70">2.09 dB</span> (the DSP estimate here
+                scores 4.91 dB) with a +0.38 dB seen/unseen gap, so it learns the damage, not the
+                voices. The denoiser removes noise at <span className="text-white/70">+7.69 dB SI-SDR</span>.
+                The declipper did <em>not</em> beat its input: magnitude masking cannot recover the phase
+                distortion clipping causes, so the time-domain cubic declipper remains the working
+                baseline. The router reaches 39% agreement with the oracle — low, because the declipper
+                adds no gain and the remaining choices are near-tied. These are small CPU-trained
+                models, reported with the numbers they actually produced.
               </p>
             </section>
           </div>

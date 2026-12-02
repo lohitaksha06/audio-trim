@@ -28,3 +28,5 @@ outputs/*
 !outputs/models/*.pt
 !outputs/metrics/*.json
 !outputs/figures/*.png
+!outputs/router_tree.txt
+!outputs/router_metrics.json
