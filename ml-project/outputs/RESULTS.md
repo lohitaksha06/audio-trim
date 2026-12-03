@@ -253,15 +253,16 @@ majority-class baseline stated rather than implied.
 | --- | --- | --- | --- |
 | Diagnoser | VoiceBank-DEMAND + DEMAND mixtures | 2.09 dB SNR MAE (test), +0.38 dB seen/unseen gap | **works** |
 | Denoiser | same mixtures, clean reference | **+7.69 dB** SI-SDR (unseen speakers) | **works** |
-| Declipper | clean speech hard-clipped | −0.10 dB SI-SDR (no gain) | **negative result**: magnitude masking cannot recover phase |
+| Declipper | clean speech hard-clipped | −0.10 dB (magnitude) / ~0.00 dB (time domain) | **negative result**: neither magnitude nor waveform masking beat the input |
 | Router | oracle over 4 pipelines | 38.75% oracle agreement | **weak**: declipper adds no gain, choices near-tied |
 
 The diagnoser and denoiser are genuine, working models. The declipper is an honest
-negative result: clipping distorts phase as well as magnitude, and a mask that reuses
-the clipped phase cannot undo it — the shipped cubic-Hermite declipper (time domain)
-remains the working baseline. The router is weak for the same reason: with the
-declipper contributing no gain, "denoise" and "both" are nearly tied and the tree
-cannot separate them.
+negative result, tried two ways: a magnitude mask cannot recover the phase
+distortion clipping causes, and a time-domain Wave-U-Net (zero-initialised to the
+identity) also stayed at ~0 dB rather than beating the clipped input. The shipped
+cubic-Hermite declipper (time domain) remains the working baseline. The router is
+weak for the same reason: with the declipper contributing no gain, "denoise" and
+"both" are nearly tied and the tree cannot separate them.
 
 ## 12. Limitations
 

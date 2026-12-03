@@ -1,0 +1,32 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 0.00859,
+    "val_si_sdr_gain": 0.001,
+    "seconds": 38.4
+  },
+  {
+    "epoch": 2,
+    "train_loss": 0.00852,
+    "val_si_sdr_gain": -0.004,
+    "seconds": 37.0
+  },
+  {
+    "epoch": 3,
+    "train_loss": 0.00831,
+    "val_si_sdr_gain": -0.022,
+    "seconds": 35.1
+  },
+  {
+    "epoch": 4,
+    "train_loss": 0.00875,
+    "val_si_sdr_gain": -1.22,
+    "seconds": 35.9
+  },
+  {
+    "epoch": 5,
+    "train_loss": 0.00764,
+    "val_si_sdr_gain": -1.647,
+    "seconds": 36.5
+  }
+]
