@@ -393,7 +393,7 @@ export default function GuidePage() {
           </div>
 
           <div className="mt-8 text-center pb-4">
-            <Link href="/prompt" className="inline-block rounded-xl bg-gradient-to-r from-neon-blue to-neon-purple px-8 py-3.5 text-sm sm:text-base font-semibold text-black hover:scale-105 transition-transform">
+            <Link href="/prompt" className="inline-block rounded-none border border-white/25 bg-[#f2f1ec] px-8 py-3.5 text-sm font-semibold text-black transition-colors hover:bg-white sm:text-base">
               Open the Editor
             </Link>
           </div>

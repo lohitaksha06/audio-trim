@@ -548,10 +548,7 @@ export default function PromptPage() {
                 <div className="flex min-h-full flex-col items-center justify-center px-4 py-10 sm:px-8">
                   <div className="w-full max-w-4xl">
                   <div className="mb-8">
-                    <p className="font-mono text-[0.65rem] uppercase tracking-[0.22em] text-white/40">
-                      Editor
-                    </p>
-                    <h1 className="mt-4 font-display text-5xl font-black lowercase leading-[0.9] tracking-[-0.04em] text-[#f2f1ec] sm:text-6xl lg:text-7xl">
+                    <h1 className="font-display text-5xl font-black lowercase leading-[0.9] tracking-[-0.04em] text-[#f2f1ec] sm:text-6xl lg:text-7xl">
                       edit with words.
                     </h1>
                     <p className="mt-4 max-w-xl text-base leading-relaxed text-white/55 sm:text-lg">
