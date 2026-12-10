@@ -17,7 +17,7 @@
 
 #set columns(gutter: 0.25in)
 
-#set text(font: "Georgia", size: 10pt)
+#set text(font: "Times New Roman", size: 10pt)
 #set par(justify: true, leading: 0.5em, spacing: 0.5em)
 #set heading(numbering: none)
 #show heading: set par(justify: false)
