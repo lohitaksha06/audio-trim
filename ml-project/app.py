@@ -353,7 +353,7 @@ def build(autodemo: bool = False):
                     declip_cb = gr.Checkbox(
                         value=False,
                         label="Also try to repair clipping "
-                              "(experimental, small gain)",
+                              "(experimental, about +2 dB in testing)",
                     )
             with gr.Column(scale=1):
                 summary = gr.Markdown(

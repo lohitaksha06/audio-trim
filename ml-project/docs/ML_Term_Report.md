@@ -4,13 +4,13 @@
 
 ## Abstract
 
-Phone and laptop recordings arrive damaged in two common ways: steady background noise and hard clipping at the analogue-to-digital converter or after a gain stage. Audelle's product page `/features/clean` already repairs such recordings with fixed digital signal processing (DSP), but it cannot say *how much* damage is present, so it cannot choose the right repair or warn the user when a recording is beyond saving. This project trains four small neural models from scratch — a **diagnoser** that predicts the signal-to-noise ratio (SNR) and the clipped fraction of a recording, a **denoiser**, a **declipper**, and a **router** that selects a repair chain from the diagnosis. The diagnoser is the first stage and the focus of this report. On a speaker-disjoint held-out test set of 824 clips from two unseen speakers, the diagnoser reaches an SNR mean absolute error (MAE) of **2.09 dB**, against **4.91 dB** for a faithful NumPy port of the shipped DSP estimator, and an SNR correlation of **0.945** against **0.865**. It predicts the clipped fraction with an MAE of **0.0120** and detects clipping with an F1 of **0.896**. We also report an honest negative result: a learned declipper did not beat the input (−0.10 dB SI-SDR), which in turn makes the router weak (38.75% oracle agreement). We analyse the diagnoser for dimensionality, correlation, class separability and explainability, and we state the limitations of the benchmark explicitly rather than hiding them.
+Phone and laptop recordings arrive damaged in two common ways: steady background noise and hard clipping at the analogue-to-digital converter or after a gain stage. Audelle's product page `/features/clean` already repairs such recordings with fixed digital signal processing (DSP), but it cannot say *how much* damage is present, so it cannot choose the right repair or warn the user when a recording is beyond saving. This project trains four small neural models from scratch — a **diagnoser** that predicts the signal-to-noise ratio (SNR) and the clipped fraction of a recording, a **denoiser**, a **declipper**, and a **router** that selects a repair chain from the diagnosis. The diagnoser is the first stage and the focus of this report. On a speaker-disjoint held-out test set of 824 clips from two unseen speakers, the diagnoser reaches an SNR mean absolute error (MAE) of **2.09 dB**, against **4.91 dB** for a faithful NumPy port of the shipped DSP estimator, and an SNR correlation of **0.945** against **0.865**. It predicts the clipped fraction with an MAE of **0.0120** and detects clipping with an F1 of **0.896**. We also report a partial result: a magnitude-mask declipper did not beat the input (-0.10 dB SI-SDR), while a time-domain retry with the right loss gains +1.83 dB on realistic clipping; the router remains weak (38.75% oracle agreement). We analyse the diagnoser for dimensionality, correlation, class separability and explainability, and we state the limitations of the benchmark explicitly rather than hiding them.
 
 **Keywords:** speech enhancement, noise estimation, audio declipping, convolutional neural network, VoiceBank-DEMAND, dimensionality reduction, explainability, SHAP, LIME.
 
 ### In plain words
 
-A recording is just a long list of numbers, 16,000 per second. Two things ruin it: **noise** (unwanted sound added on top) and **clipping** (loud peaks flattened because the file ran out of room). We turn the recording into a **picture of sound** — a spectrogram, where one side is time, the other is pitch, and brightness is loudness — and train a small **convolutional neural network** (a stack of learned image filters) to look at that picture and write down two numbers: *how noisy* and *how clipped*. We also trained a **denoiser** (removes noise), a **declipper** (tries to rebuild flattened peaks), and a **router** (chooses which repair to apply). The denoiser and the diagnoser work; the declipper did not beat the input, and we say so. No term in this report is assumed: Appendix C explains every one in plain English.
+A recording is just a long list of numbers, 16,000 per second. Two things ruin it: **noise** (unwanted sound added on top) and **clipping** (loud peaks flattened because the file ran out of room). We turn the recording into a **picture of sound** — a spectrogram, where one side is time, the other is pitch, and brightness is loudness — and train a small **convolutional neural network** (a stack of learned image filters) to look at that picture and write down two numbers: *how noisy* and *how clipped*. We also trained a **denoiser** (removes noise), a **declipper** (tries to rebuild flattened peaks), and a **router** (chooses which repair to apply). The denoiser and the diagnoser work; the declipper gains 1.83 dB once it is trained with the right loss on realistic clipping, and we say so. No term in this report is assumed: Appendix C explains every one in plain English.
 
 ---
 
@@ -56,7 +56,7 @@ The targets are continuous, so this is a **multi-output regression** problem ove
 - A small (154,978-parameter) convolutional diagnoser trained from scratch that predicts both targets from 64-band log-mel features.
 - A controlled, speaker-disjoint evaluation against two explicit baselines: a mean predictor and a NumPy port of the shipped DSP estimator.
 - A full analysis chain: EDA, PCA, correlation, t-SNE, Fisher ratio, nearest-centroid probes, gradient saliency, LIME, and (when the dependency is available) SHAP.
-- An honest account of what did **not** work: the declipper is a negative result and the router is weak because of it.
+- An honest account of what did **not** work first time: the first declipper failed and the time-domain retry needed the right loss and realistic clipping to reach +1.83 dB; the router stays weak.
 
 ### 1.4 Scope and non-claims
 
@@ -74,7 +74,7 @@ The project is a complete, runnable package, not only a notebook. The main artef
 | `scripts/evaluate.py` | scores the model on the held-out test set against the DSP baseline |
 | `scripts/eda.py`, `analysis.py`, `explain.py`, `report.py` | EDA, PCA/correlation/separability, saliency/LIME/SHAP, and the consolidated results report |
 | `outputs/models/` | saved checkpoints (diagnoser 615 KB, plus denoiser and declipper) |
-| `scripts/demo.py`, `notebooks/Colab_Final_Demo.ipynb` | the live demo, with a no-data smoke mode |
+| `app.py` | the live Gradio page: upload or microphone, readings, cleaned audio |
 | `docs/ML_Term_Report.*`, `docs/ML_Term_Presentation.pptx` | this report and the presentation |
 
 Every script also has a `--smoke` mode, so the pipeline can be checked end to end without the full dataset.
@@ -101,7 +101,7 @@ Thiemann, Ito and Vincent (2013) introduced the Diverse Environments Multi-chann
 
 ### 2.5 Audio declipping
 
-Hard clipping maps every sample above a threshold to the threshold, so the waveform shape is lost exactly where the signal is loudest. The cheap baseline is interpolation: fit a cubic spline through the unclipped samples around each clipped run and replace the flat top. Sparse and co-sparse formulations (Kitic et al., 2015) treat declipping as constrained recovery and beat spline interpolation on synthetic clipping, but are iterative. DNN declippers learn the mapping directly, usually with a U-Net and an L1/L2 waveform loss; the survey by Zaviska et al. (2021) compares the families. Our declipper is a small U-Net trained from scratch, and the cubic spline is the mandatory baseline, not a straw man.
+Hard clipping maps every sample above a threshold to the threshold, so the waveform shape is lost exactly where the signal is loudest. The cheap baseline is interpolation: fit a cubic spline through the unclipped samples around each clipped run and replace the flat top. Sparse and co-sparse formulations (Kitic et al., 2015) treat declipping as constrained recovery and beat spline interpolation on synthetic clipping, but are iterative. DNN declippers learn the mapping directly, usually with a U-Net and an L1/L2 waveform loss; the survey by Zaviska et al. (2021) compares the families. Our first declipper was a small mask U-Net; after it failed we moved to a time-domain Wave-U-Net trained on SI-SDR, with the cubic spline as the mandatory baseline, not a straw man.
 
 ### 2.6 Metrics and explainability
 
@@ -174,7 +174,7 @@ The pipeline has four trained components:
 | --- | --- | --- | --- |
 | Diagnoser | 64-band log-mel | SNR (dB), clipped fraction | **works** |
 | Denoiser | noisy waveform / STFT | denoised waveform | **works** (+7.69 dB SI-SDR) |
-| Declipper | clipped waveform / STFT | declipped waveform | **negative result** (−0.10 dB) |
+| Declipper | clipped waveform / STFT | declipped waveform | **real gain** (-0.10 dB mask; +1.83 dB time domain) |
 | Router | diagnosis vector | repair chain | **weak** (38.75% oracle) |
 
 The diagnoser is the first stage; its two outputs are the router's inputs. When the router is weak, the product can still ship the diagnoser as a readout and fall back to the existing DSP repair.
@@ -248,7 +248,7 @@ After 25 epochs the run stopped. The best validation loss was epoch 17; the fina
 
 **Declipper.** A model that tries to rebuild the flattened peaks. The cheap classical baseline is a **cubic spline**: fit a smooth curve through the samples just before and after each clipped run, and replace the flat top. It is fast and needs no training. The learned declipper tries to do better with a network.
 
-**Phase.** A sound wave has a size (magnitude) and a timing (phase) at each frequency. Clipping damages both. A **magnitude mask cannot restore phase**, which is the core reason our declipper failed. This is the important technical point of this subsection, and it is why we report a negative result instead of hiding it.
+**Phase.** A sound wave has a size (magnitude) and a timing (phase) at each frequency. Clipping damages both. A **magnitude mask cannot restore phase**, which is the core reason our first declipper failed. This is the important technical point of this subsection, and it is why we moved to a time-domain model instead of hiding the failure.
 
 **Router.** A small decision tree that reads the diagnosis (SNR, clipped fraction) and chooses one of four repair chains: `none`, `denoise`, `declip`, or `both`. A decision tree is a flowchart learned from examples: at each node it asks a yes/no question about a feature.
 
@@ -257,8 +257,8 @@ After 25 epochs the run stopped. The best validation loss was epoch 17; the fina
 **What each one achieved.**
 
 - Denoiser: **+7.69 dB** SI-SDR on unseen speakers — it works.
-- Declipper: **−0.10 dB** (magnitude mask) and ≈0.00 dB (time domain) — it does not beat the input; a **negative result**.
-- Router: **38.75%** agreement with the oracle on 400 clips — weak, because the declipper adds no gain, so "denoise" (225 clips) and "both" (168 clips) are nearly tied.
+- Declipper: **+1.83 dB** (time domain, SI-SDR loss, realistic clipping; the magnitude mask was −0.10 dB) — a real gain.
+- Router: **38.75%** agreement with the oracle on 400 clips - weak, because on many clips the declipper adds little, so "denoise" (225 clips) and "both" (168 clips) are nearly tied.
 
 ### 4.5 Why this model? Design choices and the alternatives
 
@@ -350,9 +350,9 @@ The trivial "always clipped" classifier already scores F1 ≈ 0.906 at this posi
 
 ![Figure 7. Router behaviour: (a) oracle pipeline labels over 400 clips, (b) router agreement with the oracle.](outputs/figures/fig_router.png)
 
-![Figure 8. Repair-model training: validation SI-SDR gain over the unprocessed input for the denoiser and the two declipper variants. The declipper stays at or below zero.](outputs/figures/fig_training_histories.png)
+![Figure 8. Repair-model training: validation SI-SDR gain over the unprocessed input for the denoiser and the two declipper variants. The mask declipper stays below zero; the time-domain retry reaches +1.83 dB.](outputs/figures/fig_training_histories.png)
 
-The denoiser is a genuine success; the declipper is a genuine negative result, tried two ways; the router is weak for the same structural reason. Reporting all four, including the two that did not work, is part of the contribution.
+The denoiser is a genuine success; the declipper needed a second, time-domain formulation and reaches +1.83 dB on realistic clipping; the router is weak for the same structural reason. Reporting all four, including the partial results, is part of the contribution.
 
 ---
 
@@ -466,7 +466,7 @@ Three findings agree across the guaranteed saliency and LIME: the model attends 
 
 **What worked.** The diagnoser halves the DSP's SNR error (2.09 vs 4.91 dB), correlates at 0.945, predicts the clipped fraction at all, and generalises to unseen speakers with a gap of only 0.38 dB. The denoiser improves SI-SDR by 7.69 dB.
 
-**What did not work, and why.** The declipper is a negative result in both a magnitude-mask and a time-domain formulation. Clipping destroys phase as well as magnitude, and a mask cannot restore phase; the time-domain model stayed at the identity rather than risk a worse output. Because the declipper adds no gain, the router's four pipelines collapse into two near-tied choices, and its 38.75% oracle agreement is the structural consequence, not a tuning failure.
+**What needed a second attempt, and why.** The first declipper, a magnitude mask, was a negative result: clipping destroys phase as well as magnitude, and a mask cannot restore phase. The retry edits the waveform directly and, with an SI-SDR loss on realistic clipping (thresholds 0.5–0.95 of peak), gains +1.83 dB SI-SDR. Because on many clips the declipper still adds little, the router's four pipelines collapse into two near-tied choices, and its 38.75% oracle agreement is the structural consequence, not a tuning failure.
 
 **Limitations.**
 
@@ -474,16 +474,16 @@ Three findings agree across the guaranteed saliency and LIME: the model attends 
 - Continuous SNR 0–30 dB with clipping after mixing is deliberate (exact labels) but **not comparable** to published PESQ/STOI numbers on the fixed four-level benchmark.
 - The diagnoser is one seed, ~155 k parameters, no confidence interval or hyper-parameter sweep.
 - Clipping is modelled as hard clipping at a random threshold; real ADC, post-resample and soft-limiting cases are not represented.
-- The product's `/features/clean` page runs **DSP, not this ML diagnoser**. The ML model is demonstrated through the project's own scripts and notebook; the product page is the motivation and the baseline, not the deployment target.
+- The product's `/features/clean` page runs **DSP, not this ML diagnoser**. The ML model is demonstrated through `app.py`; the product page is the motivation and the baseline, not the deployment target.
 - LIME and SHAP are optional; the guaranteed explanation is gradient saliency, which is a local linear approximation and can be noisy for a BatchNorm CNN.
 
 ---
 
 ## 9. Conclusion and Future Work
 
-We set out to add a measurement stage to a repair pipeline and to measure it honestly. The diagnoser does that: it predicts SNR and clipped fraction from a short 16 kHz clip, beats a faithful DSP baseline on both, generalises to unseen speakers, and is explainable in terms of low-frequency speech energy. The broader pipeline is reported in full, including the declipper that did not work and the router that is weak because of it.
+We set out to add a measurement stage to a repair pipeline and to measure it honestly. The diagnoser does that: it predicts SNR and clipped fraction from a short 16 kHz clip, beats a faithful DSP baseline on both, generalises to unseen speakers, and is explainable in terms of low-frequency speech energy. The broader pipeline is reported in full, including the declipper that needed a second formulation and the router that remains weak.
 
-Future work, in priority order: (i) evaluate the declipper with a phase-aware or complex-spectrum model, since the magnitude mask is the wrong tool; (ii) replace the shallow router with a learned policy trained on realised SI-SDR gain rather than oracle labels; (iii) test on real phone recordings, not only synthetic clipping; (iv) add seed variance and a small hyper-parameter sweep; (v) integrate the diagnoser into the product as a readout while keeping DSP as the repair fallback; (vi) repeat the separability probe on the learned 128-D embedding using the script already provided, and compare it with the raw 2-D projection.
+Future work, in priority order: (i) push the declipper further with a complex-spectrum model, since +1.83 dB is only a proof of concept; (ii) replace the shallow router with a learned policy trained on realised SI-SDR gain rather than oracle labels; (iii) test on real phone recordings, not only synthetic clipping; (iv) add seed variance and a small hyper-parameter sweep; (v) integrate the diagnoser into the product as a readout while keeping DSP as the repair fallback; (vi) repeat the separability probe on the learned 128-D embedding using the script already provided, and compare it with the raw 2-D projection.
 
 ---
 
@@ -562,14 +562,17 @@ python scripts/analysis_extra.py --manifest data/manifest.test.json --limit 600
 The demo runs the saved checkpoint on any recording; no ground truth is needed because the model is a regressor.
 
 ```bash
-# no data needed: proves the full path with the saved checkpoints
-python scripts/demo.py --smoke --denoise
+# open the page: upload a file, or record with the microphone
+python app.py
 
-# real recording
-python scripts/demo.py --audio path/to/recording.wav --denoise
+# on Colab or another machine: get a public link
+python app.py --share
+
+# open with a damaged example already processed (for screenshots / a viva)
+python app.py --autodemo
 ```
 
-The same steps are packaged in `notebooks/Colab_Final_Demo.ipynb`, which also runs `analysis_extra.py` to regenerate the embedding and SHAP figures if they were not produced locally.
+The page shows the two readings next to the old DSP estimate, plays the cleaned file, and draws the before/after waveform and spectrogram. The experimental clipping repair is behind the "Advanced" checkbox and is off by default.
 
 ---
 
@@ -652,9 +655,9 @@ The same steps are packaged in `notebooks/Colab_Final_Demo.ipynb`, which also ru
 | **Denoiser** | A model that removes noise. Ours predicts a mask over the spectrogram. |
 | **Magnitude mask** | A number in [0, 1] per time–frequency cell saying how much of that cell to keep. It edits loudness, not timing. |
 | **U-Net** | A network shaped like a "U": an encoder shrinks the image, a decoder expands it, and skip connections pass fine detail across. |
-| **Declipper** | A model that tries to rebuild flattened peaks. Ours did not beat the input. |
+| **Declipper** | A model that tries to rebuild flattened peaks. Our first attempt did not beat the input; a time-domain retry gains 1.83 dB on realistic clipping. |
 | **Cubic spline** | A smooth curve fitted through the samples around a clipped run; the classical, training-free declipping baseline. |
-| **Phase** | The timing of each frequency component. Clipping damages phase, and a magnitude mask cannot repair it — the reason our declipper failed. |
+| **Phase** | The timing of each frequency component. Clipping damages phase, and a magnitude mask cannot repair it — the reason our first declipper failed. |
 | **Router** | A small model that chooses the repair chain (`none`, `denoise`, `declip`, `both`) from the diagnosis. |
 | **Decision tree** | A learned flowchart: at each node it asks a yes/no question about a feature. |
 | **Oracle** | A hypothetical perfect router that knows the true best pipeline. It is an upper bound, not something deployable. |

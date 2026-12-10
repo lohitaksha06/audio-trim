@@ -117,7 +117,7 @@ def project_flow():
     # ---- repair row -----------------------------------------------------
     r2, h2 = 1.80, 0.80
     box(ax, 8.70, r2, 2.20, h2, "3  DENOISER  ·  works", GREEN, fs=9.5)
-    box(ax, 11.60, r2, 2.20, h2, "4  DECLIPPER  ·  +0.5 dB", RED, fs=9.5)
+    box(ax, 11.60, r2, 2.20, h2, "4  DECLIPPER  ·  +1.8 dB", RED, fs=9.5)
     arrow(ax, 12.20, 3.20, 9.90, r2 + h2)
     arrow(ax, 12.85, 3.20, 12.70, r2 + h2)
     label(ax, 8.62, 2.85, "if too noisy", fs=9, color=GREEN, bold=True, ha="left")
@@ -150,9 +150,9 @@ def project_flow():
     label(ax, 0.45, 0.38,
           "Blue = diagnoser      Orange = router      Green = denoiser      "
           "Red = declipper", fs=9, ha="left")
-    label(ax, 0.45, 4.16,
+    label(ax, 14.25, 4.58,
           "Only the diagnoser (1) is studied in depth in this report.",
-          fs=9, color=GREY, ha="left")
+          fs=9, color=GREY, ha="right")
 
     fig.tight_layout()
     fig.savefig(FIG / "fig_project_flow.png", dpi=190, bbox_inches="tight",

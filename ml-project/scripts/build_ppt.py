@@ -560,8 +560,8 @@ def slide_other_models(prs):
          "magnitude mask — but a mask cannot restore phase",
          "**−0.10 dB**", "failed"],
         ["3b · Declipper (retry)", "rebuild the flattened peaks",
-         "1-D U-Net edits the waveform directly, trained with an SI-SDR loss",
-         "**+0.50 dB**", "small gain"],
+         "1-D U-Net edits the waveform directly, trained with a direct SI-SDR loss",
+         "**+1.83 dB**", "real gain"],
         ["4 · Router", "choose which repair to apply",
          "depth-3 decision tree on (SNR, clipped %)",
          "**38.8%** agreement with the perfect router", "weak"],
@@ -574,11 +574,12 @@ def slide_other_models(prs):
         "only turn cells up or down, so it cannot put the timing back.",
     ], fill=MAROON_L)
     card(s, X0 + 5.95, 5.42, 5.55, 1.18, "Why the router is weak", [
-        "With the declipper worth only +0.5 dB, \"denoise\" and \"both\" give "
-        "almost the same audio, so the tree cannot tell them apart.",
+        "On many clips the declipper adds little, so \"denoise\" and \"both\" give "
+        "almost the same audio and the tree cannot tell them apart.",
     ], fill=BLUE_L, accent=BLUE)
-    notes(s, "Report the failures. Two of the three repairs work; the router is "
-             "honestly weak, and we explain the reason rather than hiding it.")
+    notes(s, "Report the failures honestly: the mask declipper failed, the "
+             "waveform retry works once the loss is right, and the router is "
+             "still weak for a reason we can name.")
     return s
 
 
@@ -867,8 +868,9 @@ def slide_conclusion(prs):
          "correlation 0.945. 155k weights, 615 KB, CPU."),
         ("2 · A repair that works", "The denoiser adds +7.7 dB SI-SDR on unseen "
          "speakers. This is what the demo plays."),
-        ("3 · Honest negatives", "First declipper −0.10 dB; time-domain retry "
-         "+0.50 dB; router only 39% of the perfect router."),
+        ("3 · Learning from failure", "First declipper −0.10 dB; the same "
+         "waveform model with the right loss gains +1.83 dB. Router still "
+         "weak (39%)."),
         ("4 · A model you can read", "Saliency, LIME and SHAP point at "
          "low-frequency voice energy — no hidden shortcut."),
     ]
@@ -889,7 +891,7 @@ def slide_conclusion(prs):
     rows = [
         ["Next", "Why"],
         ["Phase-aware or complex-spectrum declipper",
-         "A magnitude mask cannot rebuild timing; that is the real blocker"],
+         "+1.83 dB is real but still far from perfect; timing is the next step"],
         ["Router trained on the realised gain, not oracle labels",
          "Today it is fitted to a perfect answer it can never see"],
         ["Test on real phone recordings", "Our clipping is synthetic, at a random "

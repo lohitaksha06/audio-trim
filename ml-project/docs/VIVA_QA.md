@@ -31,9 +31,9 @@ baseline so it is not misleading.
 
 **Q5. Where is the demo? On Audelle?**
 No. The Audelle `/features/clean` page runs the existing DSP repair, not this
-model. The demo runs the saved checkpoint with `scripts/demo.py` or the Colab
-notebook. Audelle is the motivation and the baseline. We do not claim the live
-product runs our model.
+model. The demo is a standalone Gradio page, `app.py`, that loads the saved
+checkpoints and accepts an upload or a microphone recording. Audelle is the
+motivation and the baseline. We do not claim the live product runs our model.
 
 ---
 
@@ -127,16 +127,19 @@ thresholds. We report the number but explicitly do not claim the model is
 infinitely better.
 
 **Q21. What about the declipper?**
-Negative result, tried two ways: a magnitude-mask U-Net (−0.10 dB SI-SDR) and a
-time-domain Wave-U-Net (≈0.00 dB). Clipping destroys phase as well as magnitude,
-and a magnitude mask cannot restore phase. We report it as a negative result, and
-the cubic-spline DSP declipper remains the working baseline.
+Two attempts. A magnitude-mask U-Net made things slightly worse (−0.10 dB
+SI-SDR): clipping damages phase as well as magnitude, and a real-valued mask
+cannot restore timing. The retry is a time-domain Wave-U-Net trained with an
+SI-SDR loss on realistic clipping (0.5–0.95 of the peak); it gains **+1.83 dB**
+at its best validation epoch (13). That is a real gain, but heavier clipping
+still defeats it, so we report the condition with the number.
 
 **Q22. Then why is the router weak?**
-Because the declipper adds no gain. With "declip" useless, the four pipelines
-collapse into "denoise" (225 clips) and "both" (168 clips), which are nearly
-tied, so a depth-3 tree cannot separate them. 38.75% oracle agreement is the
-structural consequence, not a tuning failure.
+Because on a typical clip the declipper adds little. With "declip" rarely
+changing the outcome, the four pipelines collapse into "denoise" (225 clips)
+and "both" (168 clips), which are almost tied, so a depth-3 tree cannot separate
+them. 38.75% oracle agreement is the structural consequence, not a tuning
+failure.
 
 **Q23. What did the denoiser achieve?**
 **+7.69 dB** SI-SDR improvement on unseen speakers. That one genuinely works.
@@ -153,8 +156,9 @@ high-dimensional, so a 2-D picture cannot capture it.
 **Q25. Your 2-D separability looked bad. Is that a problem?**
 In 2-D raw PCA the Fisher ratio for clipping is ≈0 and the nearest-centroid probe
 is 0.492, *below* the 0.7625 majority rate. That is a statement about the 2-D
-projection, not the model. We close it by repeating the analysis on the model's
-128-D embedding with a proper 70/30 held-out probe (`analysis_extra.py`).
+projection, not the model. The honest follow-up — repeat the probe on the
+model's 128-D embedding — is future work, and the report says so rather than
+quoting a number we did not measure.
 
 **Q26. What did the correlation matrix tell you?**
 Clipping correlates strongly negatively with peak (−0.596) and crest factor
@@ -227,9 +231,10 @@ random threshold) does not cover ADC clipping, post-resample clipping or soft
 limiting, and the split is not noise-disjoint. We list all of these in Section 8.
 
 **Q37. If I gave you a random WAV right now, could you score it?**
-Yes — `python scripts/demo.py --audio file.wav`. It needs no labels because it is
-a regressor. It prints the model's SNR and clipped fraction next to the DSP
-estimate.
+Yes — run `python app.py`, upload the file (or record it), and press "Fix my
+recording". It needs no labels because it is a regressor. The page shows the
+model's SNR and clipped fraction next to the DSP estimate, and gives you a
+cleaned file.
 
 ---
 
@@ -244,7 +249,7 @@ estimate.
 | Validation vs mean predictor (SNR) | 2.32 vs 7.56 dB |
 | Seen / unseen SNR MAE | 1.95 / 2.32 dB (gap +0.376) |
 | Denoiser SI-SDR gain | +7.69 dB |
-| Declipper SI-SDR gain | −0.10 dB (negative) |
+| Declipper SI-SDR gain | +1.83 dB (realistic clipping) |
 | Router oracle agreement | 38.75% |
 | PCA comp 1 / top-2 / top-50 | 9.5% / 14.2% / 67.1% |
 | Correlation peak–clip / crest–clip | −0.596 / −0.546 |

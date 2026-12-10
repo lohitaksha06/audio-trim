@@ -20,6 +20,7 @@
 #set text(font: "Georgia", size: 10pt)
 #set par(justify: true, leading: 0.5em, spacing: 0.5em)
 #set heading(numbering: none)
+#show heading: set par(justify: false)
 #set list(indent: 2em, body-indent: 1.2em)
 
 // -------------------------------------------------------------
@@ -29,11 +30,13 @@
 #show heading.where(level: 1): it => block(
   above: 1.2em,
   below: 0.6em,
-  align(center, text(size: 12pt, weight: "bold")[#smallcaps(it.body)]),
+  align(center, text(size: 12pt, weight: "bold", hyphenate: false)[
+    #smallcaps(it.body)
+  ]),
 )
 
 #show heading.where(level: 2): it => {
-  text(style: "italic", weight: "bold")[#it.body]
+  text(style: "italic", weight: "bold", hyphenate: false)[#it.body]
   h(0.55em, weak: true)
 }
 
@@ -89,7 +92,7 @@
     never seen in training it reaches an SNR error of 2.09 dB against 4.91 dB
     for the shipped DSP baseline, an SNR correlation of 0.945, and a
     clipped-fraction error of 0.012. The denoiser improves SI-SDR by 7.69 dB;
-    the time-domain declipper gives a small +0.50 dB gain after a
+    the time-domain declipper gives +1.83 dB on realistic clipping after a
     magnitude-mask version failed; the router agrees with a perfect router on
     38.8% of clips. Gradient saliency, LIME and SHAP all show that the
     diagnoser listens to low-frequency voice energy spread over time rather
@@ -520,9 +523,11 @@ improves SI-SDR by 7.69 dB on unseen speakers.
 clipping flattens peaks in the time domain, which damages phase as well as
 magnitude, and a real-valued mask cannot put the timing back. The retry is a
 one-dimensional Wave-U-Net that edits the waveform directly and predicts a
-residual added to the clipped input, trained with an SI-SDR loss. It reaches a
-best validation gain of +0.50 dB at epoch 10. That is a real but small gain,
-and we report it as such.
+residual added to the clipped input. With an SI-SDR loss and realistic clipping
+(thresholds between 0.5 and 0.95 of the peak), it reaches a best validation gain
+of *+1.83 dB* at epoch 13. That is a real gain, but heavier clipping still
+defeats it, so we report the number together with its condition rather than as
+a general claim.
 
 *Router.* A depth-3 decision tree reads (SNR, clipped fraction) and chooses
 one of four chains: none, denoise, declip, both. It is fitted to the choice a
@@ -530,13 +535,13 @@ perfect ("oracle") router would make, which is allowed to look at the true
 answers and pick whichever chain gives the best SI-SDR for that clip. The
 router agrees with the oracle on 38.75% of 400 clips: 225 clips are sent to
 denoise, 168 to both, 7 to declip and none to no repair. The weakness is
-structural, not a tuning failure: with the declipper worth only half a
-decibel, "denoise" and "both" produce almost the same audio, so the tree
-cannot tell them apart. Table IV summarises all four models.
+structural, not a tuning failure: on many clips the declipper adds little, so
+"denoise" and "both" produce almost the same audio and the tree cannot tell them
+apart. Table IV summarises all four models.
 
 #figure(
   table(
-    columns: (20%, 36%, 26%, 18%),
+    columns: (19%, 31%, 32%, 18%),
     align: (left, left, left, left),
     inset: 4pt,
     table.hline(stroke: 0.7pt),
@@ -551,7 +556,7 @@ cannot tell them apart. Table IV summarises all four models.
     [2.09 dB / 0.012], [works],
     [Denoiser], [remove steady noise], [+7.69 dB SI-SDR], [works],
     [Declipper], [rebuild flattened peaks],
-    [−0.10 dB mask; +0.50 dB time domain], [small gain],
+    [-0.10 dB → +1.83 dB], [real gain],
     [Router], [choose the repair], [38.75% oracle agreement], [weak],
     table.hline(stroke: 0.7pt),
   ),
@@ -876,10 +881,11 @@ and one clip takes about two seconds on a CPU.
 = VIII. Future Scope
 
 The declipper is the first target. A phase-aware or complex-spectrum model is
-the right tool, because a magnitude mask cannot rebuild timing; the +0.50 dB
-time-domain result is a proof of concept, not a finished repair. The router
-should be trained on the *realised* SI-SDR gain rather than oracle labels, so
-it learns which chain actually helps instead of which chain would have helped.
+the right tool, because timing is what clipping damages and what the time-domain
+retry only partly recovers; the +1.83 dB result is a proof of concept, not a
+finished repair. The router should be trained on the *realised* SI-SDR gain
+rather than oracle labels, so it learns which chain actually helps instead of
+which chain would have helped.
 The system also needs a test on real phone recordings, since our clipping is
 synthetic and applied at a random threshold. Finally, one training run is one
 data point: seed variance and a small hyper-parameter sweep would turn the
@@ -897,11 +903,11 @@ honestly. The diagnoser does that: from a short 16 kHz recording it predicts
 SNR and clipped fraction, halves the DSP's SNR error (2.09 dB against
 4.91 dB), correlates at 0.945, predicts the clipped fraction at all, and
 generalises to unseen speakers with a gap of only 0.38 dB. The denoiser adds
-7.69 dB SI-SDR, the time-domain declipper adds a small 0.50 dB, and the router
-is weak for a structural reason we can name. The broader lesson is that a
-measurement model is worth building even when some of the repairs it enables
-are still imperfect: the readout is useful on its own, and it turns a blind
-DSP chain into a system that knows what it is fixing.
+7.69 dB SI-SDR, the time-domain declipper adds 1.83 dB on realistic clipping,
+and the router is weak for a structural reason we can name. The broader lesson
+is that a measurement model is worth building even when some of the repairs it
+enables are still imperfect: the readout is useful on its own, and it turns a
+blind DSP chain into a system that knows what it is fixing.
 
 // -------------------------------------------------------------
 // Author contributions (unnumbered, before references)
