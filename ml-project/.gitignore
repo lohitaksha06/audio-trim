@@ -30,3 +30,6 @@ outputs/*
 !outputs/figures/*.png
 !outputs/router_tree.txt
 !outputs/router_metrics.json
+
+# Third-party design template (8.7 MB); the built deck is committed instead.
+docs/assets/template.pptx
