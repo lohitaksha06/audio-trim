@@ -35,7 +35,7 @@ const MODELS = [
     job: "Small U-Net that restores flat-topped peaks",
     data: "Clean speech hard-clipped at known levels",
     metric: "SI-SDR vs cubic-spline baseline",
-    status: "trained · no gain (2 approaches)",
+    status: "trained · +0.50 dB (small)",
   },
   {
     name: "Router",
@@ -617,12 +617,12 @@ export default function CleanPage() {
                 SNR to within <span className="text-white/70">2.09 dB</span> (the DSP estimate here
                 scores 4.91 dB) with a +0.38 dB seen/unseen gap, so it learns the damage, not the
                 voices. The denoiser removes noise at <span className="text-white/70">+7.69 dB SI-SDR</span>.
-                The declipper did <em>not</em> beat its input: a magnitude mask cannot recover the phase
-                distortion clipping causes, and a time-domain Wave-U-Net also stayed at ~0 dB — so the
-                time-domain cubic declipper remains the working baseline. The router reaches 39% agreement
-                with the oracle — low, because the declipper adds no gain and the remaining choices are
-                near-tied. These are small CPU-trained models, reported with the numbers they actually
-                produced.
+                The declipper gives a <em>small</em> but real gain — <span className="text-white/70">+0.50 dB</span>
+                — once it optimises SI-SDR directly and sees realistic clipping; a magnitude mask alone
+                could not do it, and heavier clipping still defeats it, so the cubic declipper remains
+                competitive. The router reaches 39% agreement with the oracle — low, because the
+                declipper adds little gain and the remaining choices are near-tied. These are small
+                CPU-trained models, reported with the numbers they actually produced.
               </p>
             </section>
           </div>

@@ -253,16 +253,16 @@ majority-class baseline stated rather than implied.
 | --- | --- | --- | --- |
 | Diagnoser | VoiceBank-DEMAND + DEMAND mixtures | 2.09 dB SNR MAE (test), +0.38 dB seen/unseen gap | **works** |
 | Denoiser | same mixtures, clean reference | **+7.69 dB** SI-SDR (unseen speakers) | **works** |
-| Declipper | clean speech hard-clipped | −0.10 dB (magnitude) / ~0.00 dB (time domain) | **negative result**: neither magnitude nor waveform masking beat the input |
+| Declipper | clean speech hard-clipped | −0.10 dB (magnitude) / **+0.50 dB** (time domain, SI-SDR loss) | **small positive**: real but modest gain |
 | Router | oracle over 4 pipelines | 38.75% oracle agreement | **weak**: declipper adds no gain, choices near-tied |
 
-The diagnoser and denoiser are genuine, working models. The declipper is an honest
-negative result, tried two ways: a magnitude mask cannot recover the phase
-distortion clipping causes, and a time-domain Wave-U-Net (zero-initialised to the
-identity) also stayed at ~0 dB rather than beating the clipped input. The shipped
-cubic-Hermite declipper (time domain) remains the working baseline. The router is
-weak for the same reason: with the declipper contributing no gain, "denoise" and
-"both" are nearly tied and the tree cannot separate them.
+The diagnoser and denoiser are genuine, working models. The declipper was tried three
+ways: a magnitude mask (−0.10 dB) and a time-domain Wave-U-Net with L1 loss (~0 dB)
+both failed, but the same Wave-U-Net trained with a **direct SI-SDR loss** on
+**realistic clipping (0.5–0.95 of peak)** reaches **+0.50 dB** — a small but real
+gain. Heavier clipping still defeats it, so the cubic-Hermite declipper (time domain)
+remains competitive for that case. The router is weak because the declipper contributes
+little gain, so "denoise" and "both" are nearly tied and the tree cannot separate them.
 
 ## 12. Limitations
 

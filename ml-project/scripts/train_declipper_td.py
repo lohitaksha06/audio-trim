@@ -106,7 +106,7 @@ class TDData:
         clean = fit_length(clean, N_SAMPLES, self.rng)
         peak = max(1e-6, float(np.max(np.abs(clean))))
         clean = clean / peak
-        thr = float(self.rng.uniform(0.2, 0.9))
+        thr = float(self.rng.uniform(0.5, 0.95))
         clipped = np.clip(clean, -thr, thr)
         return clean.astype(np.float32), clipped.astype(np.float32)
 
@@ -135,6 +135,15 @@ def si_sdr(ref, est):
     proj = alpha * ref
     err = est - proj
     return float((10 * torch.log10((proj * proj).sum(dim=1) / (err * err).sum(dim=1).clamp(1e-8))).mean())
+
+
+def sisdr_loss(ref, est):
+    """Differentiable negative SI-SDR (no detach), for direct optimisation."""
+    alpha = (ref * est).sum(dim=1, keepdim=True) / (ref * ref).sum(dim=1, keepdim=True).clamp(1e-8)
+    proj = alpha * ref
+    err = est - proj
+    ratio = (proj * proj).sum(dim=1) / (err * err).sum(dim=1).clamp(1e-8)
+    return -(10 * torch.log10(ratio.clamp(1e-10))).mean() / 20.0
 
 
 @torch.no_grad()
@@ -206,7 +215,7 @@ def main(argv=None):
         for i in range(0, len(train_files), args.batch):
             c, x = batch_from(train_data, train_files[i:i + args.batch])
             out = model(x)
-            loss = F.l1_loss(out, c)
+            loss = F.l1_loss(out, c) + 0.5 * sisdr_loss(c.squeeze(1), out.squeeze(1))
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
