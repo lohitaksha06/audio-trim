@@ -3,7 +3,7 @@
 
 Outputs:
   outputs/figures/fig_project_flow.png    -- all four models, training + inference
-  outputs/figures/fig_diagnoser_flow.png  -- the diagnoser in six plain steps
+  outputs/figures/fig_diagnoser_flow.png  -- the diagnoser in five plain steps
 
 Only matplotlib is needed.  Run:
     python scripts/make_architecture_figures.py
@@ -25,122 +25,117 @@ FIG.mkdir(parents=True, exist_ok=True)
 NAVY = "#1F3B5C"
 BLUE = "#2F6DB3"
 LBLUE = "#DCE8F7"
-ORANGE = "#E07B39"
+ORANGE = "#D9762F"
 GREEN = "#3F9B63"
-LGREEN = "#DDEEDF"
 GREY = "#6B7480"
 LGREY = "#ECEFF3"
-RED = "#C0392B"
+RED = "#B84A3C"
 WHITE = "#FFFFFF"
-DARK = "#22262C"
 
 plt.rcParams.update({"font.family": "DejaVu Sans"})
 
 
 def box(ax, x, y, w, h, text, fc, tc=WHITE, fs=11, bold=True, ec="none"):
-    patch = FancyBboxPatch(
+    ax.add_patch(FancyBboxPatch(
         (x, y), w, h,
-        boxstyle="round,pad=0.015,rounding_size=0.10",
-        linewidth=1.2 if ec != "none" else 0,
+        boxstyle="round,pad=0.012,rounding_size=0.09",
+        linewidth=0 if ec == "none" else 1.0,
         edgecolor=ec, facecolor=fc, zorder=3,
-    )
-    ax.add_patch(patch)
+    ))
     ax.text(x + w / 2, y + h / 2, text, ha="center", va="center",
             fontsize=fs, color=tc, fontweight="bold" if bold else "normal",
-            linespacing=1.3, zorder=4)
+            linespacing=1.35, zorder=4)
 
 
-def arrow(ax, x1, y1, x2, y2, color=GREY, lw=2.0):
+def arrow(ax, x1, y1, x2, y2, color=GREY, lw=1.9):
     ax.add_patch(FancyArrowPatch(
-        (x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=16,
-        linewidth=lw, color=color, shrinkA=1, shrinkB=1, zorder=2,
+        (x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=15,
+        linewidth=lw, color=color, shrinkA=0, shrinkB=0, zorder=2,
     ))
 
 
-def label(ax, x, y, text, fs=10, color=GREY, bold=False, ha="center"):
+def label(ax, x, y, text, fs=9.5, color=GREY, bold=False, ha="center"):
     ax.text(x, y, text, ha=ha, va="center", fontsize=fs, color=color,
-            fontweight="bold" if bold else "normal", zorder=5)
+            fontweight="bold" if bold else "normal", zorder=6)
 
 
 # ---------------------------------------------------------------------------
 def project_flow():
-    fig, ax = plt.subplots(figsize=(14.5, 8.6))
+    fig, ax = plt.subplots(figsize=(14.5, 9.4))
     ax.set_xlim(0, 14.5)
-    ax.set_ylim(0, 8.6)
+    ax.set_ylim(0, 9.4)
     ax.axis("off")
 
-    # lanes
-    ax.add_patch(Rectangle((0.15, 6.05), 14.2, 1.95, facecolor="#F6F8FC",
+    # ---- lanes ----------------------------------------------------------
+    ax.add_patch(Rectangle((0.2, 7.55), 14.1, 1.65, facecolor="#F6F8FC",
                            edgecolor="#D7DEEA", linewidth=1.0, zorder=0))
-    ax.add_patch(Rectangle((0.15, 0.55), 14.2, 5.05, facecolor="#FBFCFE",
+    ax.add_patch(Rectangle((0.2, 0.35), 14.1, 6.95, facecolor="#FCFDFE",
                            edgecolor="#D7DEEA", linewidth=1.0, zorder=0))
-    label(ax, 0.35, 7.78, "TRAINING  (done once, offline)", fs=12, color=NAVY,
-          bold=True, ha="left")
-    label(ax, 0.35, 5.32, "USING IT  (the demo)", fs=12, color=NAVY,
-          bold=True, ha="left")
+    label(ax, 0.45, 8.90, "TRAINING  (done once, offline)", fs=12,
+          color=NAVY, bold=True, ha="left")
+    label(ax, 0.45, 6.95, "USING IT  (the demo)", fs=12,
+          color=NAVY, bold=True, ha="left")
 
     # ---- training lane --------------------------------------------------
-    box(ax, 0.45, 6.28, 2.35, 1.05,
-        "Real speech\n+ real noise", BLUE, fs=10.5)
-    box(ax, 3.20, 6.28, 2.55, 1.05,
-        "Apply damage:\nnoise + clipping", BLUE, fs=10.5)
-    box(ax, 6.15, 6.28, 2.55, 1.05,
-        "Known answers:\nSNR + clipped %", GREEN, fs=10.5)
-    box(ax, 9.10, 6.28, 2.45, 1.05,
-        "Train the\nmodels", NAVY, fs=10.5)
-    arrow(ax, 2.80, 6.80, 3.20, 6.80)
-    arrow(ax, 5.75, 6.80, 6.15, 6.80)
-    arrow(ax, 8.70, 6.80, 9.10, 6.80)
-    label(ax, 12.05, 6.80,
-          "labels are exact because\nwe create the damage", fs=9.5,
-          color=GREY, ha="left")
+    ty, th = 7.72, 1.02
+    box(ax, 0.45, ty, 2.35, th, "Real speech\n+ real noise", BLUE, fs=10.5)
+    box(ax, 3.15, ty, 2.60, th, "Apply damage:\nnoise + clipping", BLUE, fs=10.5)
+    box(ax, 6.10, ty, 2.55, th, "Known answers:\nSNR + clipped %", GREEN, fs=10.5)
+    box(ax, 9.00, ty, 2.30, th, "Train the\nfour models", NAVY, fs=10.5)
+    for x1, x2 in ((2.80, 3.15), (5.75, 6.10), (8.65, 9.00)):
+        arrow(ax, x1, ty + th / 2, x2, ty + th / 2)
+    label(ax, 11.55, ty + th / 2,
+          "we create the damage,\nso the answers are exact",
+          fs=9.5, ha="left")
 
-    # ---- inference lane: preprocessing ---------------------------------
-    box(ax, 0.45, 3.95, 1.85, 0.95, "Your\nrecording", BLUE, fs=10.5)
-    box(ax, 2.62, 3.95, 1.35, 0.95, "16 kHz\nmono", LBLUE, tc=NAVY, fs=10)
-    box(ax, 4.30, 3.95, 2.05, 0.95, "Spectrogram\n64 mel bands", LBLUE,
-        tc=NAVY, fs=10)
-    arrow(ax, 2.30, 4.42, 2.62, 4.42)
-    arrow(ax, 3.97, 4.42, 4.30, 4.42)
+    # ---- row 1: recording -> picture ------------------------------------
+    r1, h1 = 5.45, 0.95
+    box(ax, 0.45, r1, 1.85, h1, "Your\nrecording", BLUE, fs=10.5)
+    box(ax, 2.60, r1, 1.30, h1, "16 kHz\nmono", LBLUE, tc=NAVY, fs=9.5)
+    box(ax, 4.20, r1, 2.05, h1, "Spectrogram\n64 mel bands", LBLUE, tc=NAVY, fs=9.5)
+    arrow(ax, 2.30, r1 + h1 / 2, 2.60, r1 + h1 / 2)
+    arrow(ax, 3.90, r1 + h1 / 2, 4.20, r1 + h1 / 2)
 
     # ---- diagnoser ------------------------------------------------------
-    box(ax, 6.75, 3.72, 2.45, 1.40,
-        "1. DIAGNOSER\nsmall CNN\n155k parameters", BLUE, fs=11)
-    arrow(ax, 6.35, 4.42, 6.75, 4.42)
-    label(ax, 7.97, 3.38, "measures the damage", fs=9.5, color=BLUE, bold=True)
+    dh = 1.30
+    box(ax, 6.65, r1 - 0.18, 2.35, dh, "1  DIAGNOSER\nsmall CNN\n155k weights", BLUE, fs=10.5)
+    arrow(ax, 6.25, r1 + h1 / 2, 6.65, r1 + h1 / 2)
+    label(ax, 7.82, r1 - 0.45, "measures the damage", fs=9.5, color=BLUE, bold=True)
 
-    # ---- outputs --------------------------------------------------------
-    box(ax, 9.65, 4.38, 1.55, 0.55, "SNR (dB)", LBLUE, tc=NAVY, fs=10.5)
-    box(ax, 9.65, 3.62, 1.55, 0.55, "clipped %", LBLUE, tc=NAVY, fs=10.5)
-    arrow(ax, 9.20, 4.70, 9.65, 4.65)
-    arrow(ax, 9.20, 4.18, 9.65, 3.90)
+    # ---- two outputs ----------------------------------------------------
+    box(ax, 9.40, r1 + 0.30, 1.55, 0.50, "SNR (dB)", LBLUE, tc=NAVY, fs=10)
+    box(ax, 9.40, r1 - 0.30, 1.55, 0.50, "clipped %", LBLUE, tc=NAVY, fs=10)
+    arrow(ax, 9.00, r1 + 0.42, 9.40, r1 + 0.55)
+    arrow(ax, 9.00, r1 + 0.10, 9.40, r1 - 0.05)
 
     # ---- router ---------------------------------------------------------
-    box(ax, 9.62, 2.28, 1.70, 0.95,
-        "2. ROUTER\ndecision tree", ORANGE, fs=10.5)
-    arrow(ax, 10.42, 3.62, 10.42, 3.23)
-    label(ax, 10.60, 3.43, "chooses a repair", fs=9, color=ORANGE,
-          bold=True, ha="left")
+    box(ax, 11.55, r1 - 0.05, 1.95, 1.00, "2  ROUTER\ndecision tree", ORANGE, fs=10)
+    arrow(ax, 10.95, r1 + 0.55, 11.55, r1 + 0.55)
+    arrow(ax, 10.95, r1 - 0.05, 11.55, r1 + 0.05)
+    label(ax, 12.52, r1 + 1.18, "chooses the repair", fs=9.5, color=ORANGE, bold=True)
 
-    # ---- repair models --------------------------------------------------
-    box(ax, 6.30, 0.95, 2.15, 0.95,
-        "3. DENOISER\nU-Net", GREEN, fs=10.5)
-    box(ax, 9.05, 0.95, 2.15, 0.95,
-        "4. DECLIPPER\n(tried, failed)", RED, fs=10)
-    arrow(ax, 9.85, 2.28, 7.60, 1.90)
-    arrow(ax, 10.15, 2.28, 9.95, 1.90)
-    label(ax, 8.35, 2.15, "picks one / both / none", fs=9, color=GREY)
+    # ---- repair row -----------------------------------------------------
+    r2, h2 = 2.95, 1.00
+    box(ax, 8.70, r2, 2.20, h2, "3  DENOISER\nU-Net  (works)", GREEN, fs=10)
+    box(ax, 11.60, r2, 2.20, h2, "4  DECLIPPER\ntried, did not work", RED, fs=10)
+    arrow(ax, 12.20, r1 - 0.05, 9.90, r2 + h2)
+    arrow(ax, 12.85, r1 - 0.05, 12.70, r2 + h2)
+    label(ax, 9.05, 4.62, "if too noisy", fs=9.5, color=GREEN, bold=True)
+    label(ax, 13.55, 4.62, "if too clipped", fs=9.5, color=RED, bold=True)
 
-    # ---- output ---------------------------------------------------------
-    box(ax, 11.65, 1.15, 2.45, 0.95,
-        "Clean / repaired\nrecording", NAVY, fs=11)
-    arrow(ax, 8.45, 1.42, 11.65, 1.42)
-    arrow(ax, 11.20, 1.42, 11.65, 1.62)
+    # ---- final output ---------------------------------------------------
+    r3, h3 = 1.05, 0.95
+    box(ax, 8.70, r3, 5.10, h3, "Clean / repaired recording", NAVY, fs=11.5)
+    arrow(ax, 9.80, r2, 10.10, r3 + h3)
+    arrow(ax, 12.70, r2, 12.40, r3 + h3)
 
-    # legend
-    label(ax, 0.45, 0.30,
-          "Blue = diagnoser    Orange = router    Green = denoiser    "
-          "Red = declipper (negative result)", fs=9, color=GREY, ha="left")
+    # ---- legend ---------------------------------------------------------
+    label(ax, 0.45, 0.62,
+          "Blue = diagnoser      Orange = router      Green = denoiser      "
+          "Red = declipper", fs=9.5, ha="left")
+    label(ax, 0.45, 4.62,
+          "Only the diagnoser is\nstudied in depth here.", fs=9.5,
+          color=GREY, ha="left")
 
     fig.tight_layout()
     fig.savefig(FIG / "fig_project_flow.png", dpi=190, bbox_inches="tight",
@@ -151,36 +146,29 @@ def project_flow():
 
 # ---------------------------------------------------------------------------
 def diagnoser_flow():
-    fig, ax = plt.subplots(figsize=(14.5, 4.4))
+    fig, ax = plt.subplots(figsize=(14.5, 3.6))
     ax.set_xlim(0, 14.5)
-    ax.set_ylim(0, 4.4)
+    ax.set_ylim(0, 3.6)
     ax.axis("off")
 
     steps = [
-        ("Recording\n16 kHz", BLUE, "sound"),
-        ("Spectrogram\n64 x time", BLUE, "a picture of sound"),
-        ("3 conv blocks\n16 / 32 / 64", BLUE, "find patterns"),
-        ("128-number\nsummary", GREEN, "a fingerprint"),
-        ("Two heads\nSNR + clip %", ORANGE, "two questions"),
+        ("Recording\n16 kHz", "the sound", BLUE),
+        ("Spectrogram\n64 x time", "a picture of sound", BLUE),
+        ("3 conv blocks\n16 / 32 / 64", "find patterns", BLUE),
+        ("128-number\nsummary", "a fingerprint", GREEN),
+        ("Two answers\nSNR + clip %", "one network", ORANGE),
     ]
-    x = 0.35
-    w, h, y = 2.35, 1.15, 1.95
-    for text, col, sub in steps:
+    w, h, y, gap = 2.45, 1.15, 1.55, 0.42
+    x = 0.30
+    for i, (text, sub, col) in enumerate(steps):
         box(ax, x, y, w, h, text, col, fs=10.5)
-        label(ax, x + w / 2, y - 0.28, sub, fs=9, color=GREY)
-        if x < 10.5:
-            arrow(ax, x + w, y + h / 2, x + w + 0.32, y + h / 2)
-        x += w + 0.32
+        label(ax, x + w / 2, y - 0.32, sub, fs=9.5)
+        if i < len(steps) - 1:
+            arrow(ax, x + w, y + h / 2, x + w + gap, y + h / 2)
+        x += w + gap
 
-    # final output split
-    box(ax, 12.60, 2.65, 1.55, 0.55, "SNR (dB)", LBLUE, tc=NAVY, fs=10)
-    box(ax, 12.60, 1.85, 1.55, 0.55, "clipped %", LBLUE, tc=NAVY, fs=10)
-    arrow(ax, 12.30, 2.52, 12.60, 2.88)
-    arrow(ax, 12.30, 2.50, 12.60, 2.15)
-    label(ax, 13.37, 1.35, "answers", fs=9, color=GREY)
-
-    label(ax, 7.25, 0.55,
-          "Same network reads the whole clip and answers two questions at once.",
+    label(ax, 7.25, 0.62,
+          "One small network reads the whole clip and answers both questions at once.",
           fs=11, color=NAVY, bold=True)
 
     fig.tight_layout()
