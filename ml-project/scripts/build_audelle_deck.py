@@ -62,7 +62,7 @@ def add_slide(prs, layout_idx=1):
 
 def set_title(s, text):
     t = s.shapes.title
-    t.left, t.top, t.width, t.height = Inches(0.89), Inches(0.66), Inches(10.0), Inches(0.5)
+    t.left, t.top, t.width, t.height = Inches(0.89), Inches(0.66), Inches(11.9), Inches(0.5)
     tf = t.text_frame
     tf.clear()
     tf.word_wrap = True
@@ -76,6 +76,7 @@ def set_title(s, text):
 
 
 def badge(s, label):
+    return  # component badges removed from every slide (per request)
     shp = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(11.0), Inches(0.34), Inches(1.62), Inches(0.3))
     shp.fill.solid()
     shp.fill.fore_color.rgb = LIGHT
@@ -192,7 +193,7 @@ def table(s, x, y, w, h, data, col_w=None, size=11):
 def main():
     prs = Presentation(str(TEMPLATE))
     wipe_slides(prs)
-    total = 20
+    total = 21
     n = 0
 
     # ---------------- Slide 0: title ----------------
@@ -307,10 +308,10 @@ def main():
         ["Noise", "DEMAND environmental noise — Zenodo record 1227121 (Thiemann et al., 2013)", "16 noise recordings, 16 kHz (OHALLWAY, DLIVING, OMEETING, NPARK, …)"],
     ], col_w=[1.7, 6.2, 4.2], size=10)
     bullets(s, 0.89, 3.05, 11.56, 2.0, [
-        "16 kHz VoiceBank from the public HuggingFace mirror JacobLinCool/VoiceBank-DEMAND-16k; DEMAND zips straight from Zenodo — all fetched by scripts/download_data.py.",
-        "Each clip = one clean sentence + one DEMAND noise at a random SNR 0–30 dB → normalise → hard-clip at a random threshold.",
-        "We apply the damage, so the true SNR and clipped fraction are exact (no hand labelling). Speaker-disjoint: 9,988 train / 1,584 val; p232 + p257 = 824 test.",
-        "Raw audio is not shipped (size + licensing); models, metric JSONs and build scripts are in the repo. Cited as refs [7] and [8].",
+        "We COMBINED two public sources into one training set: clean VoiceBank speech + DEMAND environmental noise — fetched by scripts/download_data.py (16 kHz via the HuggingFace mirror, DEMAND from Zenodo).",
+        "Each clip = one clean sentence + one DEMAND noise mixed at a random SNR 0–30 dB, then normalised and hard-clipped at a random threshold.",
+        "Because we apply the damage, the true SNR and clipped fraction are exact (no hand labelling). Speaker-disjoint: 9,988 train / 1,584 val; p232 + p257 = 824 test.",
+        "Raw audio is not shipped (size + licensing); models, metrics and build scripts are in the repo. Cited as refs [7] and [8].",
     ], size=11)
     footer(s, n, total)
 
@@ -344,7 +345,7 @@ def main():
     # ---------------- Slide 6: C4 diagnoser architecture ----------------
     n += 1
     s = add_slide(prs)
-    set_title(s, "Diagnoser architecture: log-mel → CNN → two heads")
+    set_title(s, "Diagnoser — a small CNN (154,978 parameters)")
     badge(s, "Component 4")
     figure(s, "fig_diagnoser_flow.png", 0.89, 1.2, 7.4, 3.3)
     bullets(s, 8.5, 1.3, 4.0, 3.3, [
@@ -373,19 +374,34 @@ def main():
     # ---------------- Slide 8: C4 main results ----------------
     n += 1
     s = add_slide(prs)
-    set_title(s, "Main results: all four models")
-    badge(s, "Component 4")
-    table(s, 0.6, 1.25, 7.2, 2.7, [
-        ["Model", "Result", "Baseline"],
-        ["Diagnoser", "2.09 dB SNR MAE", "4.91 dB (DSP)"],
-        ["Denoiser", "+7.69 dB SI-SDR", "0 dB (input)"],
-        ["Declipper", "+1.83 dB SI-SDR", "0 dB (input)"],
-        ["Router", "38.75% agreement", "—"],
-    ], col_w=[2.4, 2.6, 2.2], size=11.5)
-    figure(s, "fig_model_comparison.png", 8.0, 1.2, 4.5, 2.9)
+    set_title(s, "Main results — four models vs their baselines")
+    table(s, 0.45, 1.2, 8.4, 2.95, [
+        ["Model", "Architecture (params)", "Result", "Baseline"],
+        ["Diagnoser", "Small CNN (155k)", "2.09 dB SNR MAE", "4.91 dB (DSP)"],
+        ["Denoiser", "U-Net mask (96k)", "+7.69 dB SI-SDR", "0 dB (input)"],
+        ["Declipper", "Wave-U-Net (297k)", "+1.83 dB SI-SDR", "0 dB (input)"],
+        ["Router", "Decision tree", "38.8% agree", "—"],
+    ], col_w=[1.5, 2.7, 2.2, 2.0], size=10)
+    figure(s, "fig_model_comparison.png", 9.0, 1.2, 3.6, 2.9)
     callout(s, [
-        "Diagnoser and denoiser work well; the declipper gives a small real gain; the router is weak (declipper adds little).",
-    ], y=4.5, h=0.9)
+        "Diagnoser and denoiser are strong; the declipper is a small real gain; the router is weak because the declipper adds little.",
+    ], y=4.35, h=1.0)
+    footer(s, n, total)
+
+    # ---------------- Slide 9: C4 performance analysis ----------------
+    n += 1
+    s = add_slide(prs)
+    set_title(s, "Reading the numbers — what the performance means")
+    bullets(s, 0.89, 1.3, 11.56, 2.7, [
+        "Diagnoser: 2.09 dB mean SNR error, 0.945 correlation; 78% of unseen clips within ±3 dB, 93% within ±5 dB — 2.3× better than DSP.",
+        "Denoiser: +7.69 dB SI-SDR over the noisy input on speakers never seen in training — a genuinely useful clean-up.",
+        "Declipper: +1.83 dB only after switching to a direct SI-SDR loss on realistic clipping; a magnitude mask failed (~0 dB).",
+        "Router: 38.8% agreement — weak, because the declipper adds little gain and the remaining choices are nearly tied.",
+        "Overfitting check: seen vs unseen gap is +0.38 dB — the model learned the damage, not the voices.",
+    ], size=12)
+    callout(s, [
+        "Honest reading: two models are strong, one is a small real gain, one is weak — every number is measured against an explicit baseline.",
+    ], y=4.2, h=0.95)
     footer(s, n, total)
 
     # ---------------- Slide 9: C4 splits + overfitting ----------------
@@ -480,7 +496,7 @@ def main():
     bullets(s, 8.5, 1.3, 4.0, 3.1, [
         "Decision tree over (predicted SNR, clipped %).",
         "Labels from oracle search over 4 pipelines.",
-        "38.75% agreement with the oracle.",
+        "38.8% agreement with the oracle.",
         "Weak because the declipper adds little gain — choices near-tied.",
     ], size=11.5)
     footer(s, n, total)
@@ -493,7 +509,7 @@ def main():
     bullets(s, 0.89, 1.3, 5.8, 3.0, [
         "Works: Diagnoser (2.09 dB) and Denoiser (+7.69 dB SI-SDR).",
         "Real but small: Declipper (+1.83 dB) — needs SI-SDR loss + realistic clipping.",
-        "Weak: Router (38.75%) because the declipper adds little gain.",
+        "Weak: Router (38.8%) because the declipper adds little gain.",
         "Honest: three declipper attempts; only the SI-SDR one beat the input.",
     ], size=12)
     callout(s, [
