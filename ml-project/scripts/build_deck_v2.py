@@ -22,7 +22,7 @@ from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 FIG = ROOT / "outputs" / "figures"
-OUT = ROOT / "docs" / "ML_Term_Presentation.pptx"
+OUT = ROOT / "docs" / "Audelle_ML_Final_Presentation.pptx"
 
 CREAM = RGBColor(0xFD, 0xFC, 0xFA)
 MAROON = RGBColor(0x8C, 0x1D, 0x40)
@@ -60,7 +60,7 @@ def new_slide(prs, kicker, title, takeaway=None):
     r = tf.paragraphs[0].add_run()
     r.text = title
     r.font.name = FONT
-    r.font.size = Pt(28)
+    r.font.size = Pt(32)
     r.font.bold = True
     r.font.color.rgb = MAROON
     if takeaway:
@@ -84,7 +84,7 @@ def new_slide(prs, kicker, title, takeaway=None):
 def footer(s, n):
     b = s.shapes.add_textbox(Inches(0.6), Inches(7.1), Inches(6.5), Inches(0.28))
     r = b.text_frame.paragraphs[0].add_run()
-    r.text = "23CSE301 \u00b7 Audelle \u00b7 Fix my recording"
+    r.text = "23CSE301 \u00b7 Audelle ML \u2014 Fix My Recording"
     r.font.name = FONT
     r.font.size = Pt(9.5)
     r.font.color.rgb = LGREY
@@ -98,7 +98,7 @@ def footer(s, n):
     r2.font.color.rgb = LGREY
 
 
-def bullets(s, x, y, w, h, items, size=14):
+def bullets(s, x, y, w, h, items, size=16):
     box = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame
     tf.word_wrap = True
@@ -112,7 +112,7 @@ def bullets(s, x, y, w, h, items, size=14):
         r.font.color.rgb = DARK
 
 
-def card(s, x, y, w, h, title, lines, size=12.5, fill=CARD):
+def card(s, x, y, w, h, title, lines, size=13.5, fill=CARD):
     shp = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
     shp.fill.solid()
     shp.fill.fore_color.rgb = fill
@@ -156,7 +156,7 @@ def figure(s, name, x, y, w, h):
     s.shapes.add_picture(str(path), Inches(cx), Inches(cy), Inches(nw), Inches(nh))
 
 
-def table(s, x, y, w, h, data, col_w=None, size=12):
+def table(s, x, y, w, h, data, col_w=None, size=13):
     rows, cols = len(data), len(data[0])
     gt = s.shapes.add_table(rows, cols, Inches(x), Inches(y), Inches(w), Inches(h)).table
     if col_w:
