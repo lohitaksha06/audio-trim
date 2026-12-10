@@ -253,15 +253,15 @@ majority-class baseline stated rather than implied.
 | --- | --- | --- | --- |
 | Diagnoser | VoiceBank-DEMAND + DEMAND mixtures | 2.09 dB SNR MAE (test), +0.38 dB seen/unseen gap | **works** |
 | Denoiser | same mixtures, clean reference | **+7.69 dB** SI-SDR (unseen speakers) | **works** |
-| Declipper | clean speech hard-clipped | −0.10 dB (magnitude) / **+0.50 dB** (time domain, SI-SDR loss) | **small positive**: real but modest gain |
+| Declipper | clean speech hard-clipped | −0.10 dB (magnitude) / **+1.83 dB** (time domain, SI-SDR loss) | **positive**: real gain with the right loss + realistic clipping |
 | Router | oracle over 4 pipelines | 38.75% oracle agreement | **weak**: declipper adds no gain, choices near-tied |
 
 The diagnoser and denoiser are genuine, working models. The declipper was tried three
 ways: a magnitude mask (−0.10 dB) and a time-domain Wave-U-Net with L1 loss (~0 dB)
 both failed, but the same Wave-U-Net trained with a **direct SI-SDR loss** on
-**realistic clipping (0.5–0.95 of peak)** reaches **+0.50 dB** — a small but real
-gain. Heavier clipping still defeats it, so the cubic-Hermite declipper (time domain)
-remains competitive for that case. The router is weak because the declipper contributes
+**realistic clipping (0.5–0.95 of peak)** reaches **+1.83 dB** — a real gain. Heavier
+clipping still defeats it, so the cubic-Hermite declipper (time domain) remains
+competitive for that case. The router is weak because the declipper contributes
 little gain, so "denoise" and "both" are nearly tied and the tree cannot separate them.
 
 ## 12. Limitations

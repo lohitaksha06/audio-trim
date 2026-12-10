@@ -146,6 +146,16 @@ def sisdr_loss(ref, est):
     return -(10 * torch.log10(ratio.clamp(1e-10))).mean() / 20.0
 
 
+_LOSS_WIN = torch.hann_window(512)
+
+
+def spectral_loss(ref, est):
+    """Log-magnitude STFT loss — targets the harmonics clipping creates."""
+    R = torch.stft(ref, 512, 128, 512, _LOSS_WIN, return_complex=True).abs().clamp(1e-6)
+    E = torch.stft(est, 512, 128, 512, _LOSS_WIN, return_complex=True).abs().clamp(1e-6)
+    return F.l1_loss(torch.log(E), torch.log(R))
+
+
 @torch.no_grad()
 def evaluate(model, fixed):
     model.eval()
