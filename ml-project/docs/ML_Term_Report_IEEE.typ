@@ -41,10 +41,10 @@
 }
 
 // -------------------------------------------------------------
-// Title block — spans both columns
+// Title block — spans both columns; authors side by side (IEEE)
 // -------------------------------------------------------------
 #place(top + center, float: true, scope: "parent", clearance: 2.5em)[
-  #set par(justify: false, leading: 0.55em, spacing: 0.4em)
+  #set par(justify: false, leading: 0.5em, spacing: 0.3em)
 
   #align(center)[
     #text(size: 16pt, weight: "bold", tracking: 0.5pt)[
@@ -53,59 +53,37 @@
     ]
   ]
 
-  #v(0.4em)
-
-  #align(center)[
-    #text(size: 11pt)[
-      Aditi Singhal -- BL.SC.U4CSE24002 \
-      Lohitaksha Patary -- BL.SC.U4CSE24025
-    ]
-  ]
-
-  #align(center)[
-    #text(size: 9pt)[
-      bl.sc.u4cse24002\@bl.students.amrita.edu \
-      bl.sc.u4cse24025\@bl.students.amrita.edu
-    ]
-  ]
-
-  #align(center)[
-    #emph[Department of Computer Science and Engineering] \
-    #emph[Amrita Vishwa Vidyapeetham, Bangalore, India]
-  ]
-
   #v(0.7em)
 
-  #text(weight: "bold", style: "italic")[Abstract]
-  #par(justify: true, spacing: 0.5em)[
-    Recordings made on phones and laptops arrive damaged in two common ways:
-    steady background noise and hard clipping of the loud peaks. The Audelle
-    product already repairs them with fixed signal processing, but it cannot
-    say *how much* damage is present, so it cannot choose the right repair or
-    warn the user when a recording is beyond saving. This project adds the
-    missing measurement stage. We train four small models from scratch:
-    a diagnoser that predicts the signal-to-noise ratio (SNR, dB) and the
-    fraction of clipped samples from a 64-band log-mel spectrogram; a U-Net
-    denoiser; a time-domain declipper; and a shallow router that chooses the
-    repair chain. The diagnoser is a multi-output regressor with 154,978
-    parameters (615 KB) that trains on a CPU. On 824 clips from two speakers
-    never seen in training it reaches an SNR error of 2.09 dB against 4.91 dB
-    for the shipped DSP baseline, an SNR correlation of 0.945, and a
-    clipped-fraction error of 0.012. The denoiser improves SI-SDR by 7.69 dB;
-    the time-domain declipper gives +1.83 dB on realistic clipping after a
-    magnitude-mask version failed; the router agrees with a perfect router on
-    38.8% of clips. Gradient saliency, LIME and SHAP all show that the
-    diagnoser listens to low-frequency voice energy spread over time rather
-    than to a single shortcut. The whole pipeline is exposed as a one-page
-    upload-or-record demo that returns the two readings and a cleaned audio
-    file.
-  ]
+  #grid(
+    columns: (1fr, 1fr),
+    column-gutter: 1.4em,
+    align(center)[
+      #text(size: 10pt, weight: "bold")[Aditi Singhal] \
+      #text(size: 8.5pt)[BL.SC.U4CSE24002] \
+      #text(size: 8pt, style: "italic")[Dept. of CSE, Amrita School of Computing, Bengaluru, Amrita Vishwa Vidyapeetham, India] \
+      #text(size: 8pt)[bl.sc.u4cse24002\@bl.students.amrita.edu]
+    ],
+    align(center)[
+      #text(size: 10pt, weight: "bold")[Lohitaksha Patary] \
+      #text(size: 8.5pt)[BL.SC.U4CSE24025] \
+      #text(size: 8pt, style: "italic")[Dept. of CSE, Amrita School of Computing, Bengaluru, Amrita Vishwa Vidyapeetham, India] \
+      #text(size: 8pt)[bl.sc.u4cse24025\@bl.students.amrita.edu]
+    ],
+  )
 
-  #v(0.25em)
+  #v(0.6em)
+]
 
-  #text(weight: "bold", style: "italic")[Keywords:]
-  Speech enhancement, audio declipping, multi-task regression, convolutional
-  neural network, explainability, signal-to-noise ratio, machine learning
+// Abstract — run-in at the top of the left column (IEEE style)
+#par(justify: true, spacing: 0.45em)[
+  #text(weight: "bold", style: "italic")[Abstract—] Recordings made on phones and laptops arrive damaged in two common ways: steady background noise and hard clipping of the loud peaks. The Audelle product already repairs them with fixed signal processing, but it cannot say *how much* damage is present, so it cannot choose the right repair or warn the user when a recording is beyond saving. This project adds the missing measurement stage. We train four small models from scratch: a diagnoser that predicts the signal-to-noise ratio (SNR, dB) and the fraction of clipped samples from a 64-band log-mel spectrogram; a U-Net denoiser; a time-domain declipper; and a shallow router that chooses the repair chain. The diagnoser is a multi-output regressor with 154,978 parameters (615 KB) that trains on a CPU. On 824 clips from two speakers never seen in training it reaches an SNR error of 2.09 dB against 4.91 dB for the shipped DSP baseline, an SNR correlation of 0.945, and a clipped-fraction error of 0.012. The denoiser improves SI-SDR by 7.69 dB; the time-domain declipper gives +1.83 dB on realistic clipping after a magnitude-mask version failed; the router agrees with a perfect router on 38.8% of clips. Gradient saliency, LIME and SHAP all show that the diagnoser listens to low-frequency voice energy spread over time rather than to a single shortcut. The whole pipeline is exposed as a one-page upload-or-record demo that returns the two readings and a cleaned audio file.
+]
+
+#v(0.3em)
+
+#par[
+  #text(weight: "bold", style: "italic")[Keywords—] Speech enhancement, audio declipping, multi-task regression, convolutional neural network, explainability, signal-to-noise ratio, machine learning
 ]
 
 // -------------------------------------------------------------
