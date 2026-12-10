@@ -192,7 +192,7 @@ def table(s, x, y, w, h, data, col_w=None, size=11):
 def main():
     prs = Presentation(str(TEMPLATE))
     wipe_slides(prs)
-    total = 19
+    total = 20
     n = 0
 
     # ---------------- Slide 0: title ----------------
@@ -296,7 +296,25 @@ def main():
     ], size=12)
     footer(s, n, total)
 
-    # ---------------- Slide 4: C3 EDA ----------------
+    # ---------------- Slide 4: C3 dataset sources ----------------
+    n += 1
+    s = add_slide(prs)
+    set_title(s, "Dataset sources — and how the 11,572 clips were made")
+    badge(s, "Component 3")
+    table(s, 0.6, 1.28, 12.1, 1.55, [
+        ["Part", "Source", "What we used"],
+        ["Clean speech", "VoiceBank-DEMAND — Univ. of Edinburgh DataShare, record 10283/2791 (Valentini-Botinhao et al., 2016)", "VoiceBank clean utterances, 16 kHz; 28 speakers + unseen test p232, p257"],
+        ["Noise", "DEMAND environmental noise — Zenodo record 1227121 (Thiemann et al., 2013)", "16 noise recordings, 16 kHz (OHALLWAY, DLIVING, OMEETING, NPARK, …)"],
+    ], col_w=[1.7, 6.2, 4.2], size=10)
+    bullets(s, 0.89, 3.05, 11.56, 2.0, [
+        "16 kHz VoiceBank from the public HuggingFace mirror JacobLinCool/VoiceBank-DEMAND-16k; DEMAND zips straight from Zenodo — all fetched by scripts/download_data.py.",
+        "Each clip = one clean sentence + one DEMAND noise at a random SNR 0–30 dB → normalise → hard-clip at a random threshold.",
+        "We apply the damage, so the true SNR and clipped fraction are exact (no hand labelling). Speaker-disjoint: 9,988 train / 1,584 val; p232 + p257 = 824 test.",
+        "Raw audio is not shipped (size + licensing); models, metric JSONs and build scripts are in the repo. Cited as refs [7] and [8].",
+    ], size=11)
+    footer(s, n, total)
+
+    # ---------------- Slide 5: C3 EDA ----------------
     n += 1
     s = add_slide(prs)
     set_title(s, "Data exploration and preprocessing")
