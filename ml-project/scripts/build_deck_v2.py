@@ -256,18 +256,25 @@ def main():
          ["From one recording: measure the noise level (SNR = voice versus background, in dB) and the clipped share, then repair it and report both numbers to the user."])
     footer(s, n)
 
-    # 3 — literature
+    # 3 — literature (paper → result → gap → what we did)
     n += 1
-    s = new_slide(prs, "Background", "Literature review and the gap",
-                  "Most work either measures or repairs. We do both in one reproducible CPU pipeline with exact labels.")
-    card(s, 0.6, 1.5, 6.0, 2.8, "Classical DSP (fast, no data)",
-         ["Spectral subtraction (Boll 1979) and Wiener filtering (Lim & Oppenheim 1979) estimate the noise from silence and subtract it.",
-          "Statistical MMSE (Ephraim & Malah 1984) replaced ad-hoc tricks with a cost function \u2014 still a strong baseline today."])
-    card(s, 6.95, 1.5, 5.8, 2.8, "Learned models (better, need data)",
-         ["DNN regression (Xu 2014), U-Net masks (Park & Lee 2017) and GANs (SEGAN 2017) learn the mapping instead of hand-coding it.",
-          "Benchmark: VoiceBank-DEMAND (Valentini-Botinhao 2016); noise from DEMAND (Thiemann 2013)."])
-    card(s, 0.6, 4.55, 12.15, 1.5, "The gap",
-         ["No published system turns a single phone recording into a calibrated measurement AND a chosen repair chain, with exact labels, on a CPU, with a reproducible benchmark."])
+    s = new_slide(prs, "Background", "Literature review and research gaps",
+                  "Each row is a real paper and the gap we took from it — measure first, then repair, with exact labels, on a CPU.")
+    table(s, 0.35, 1.5, 12.65, 4.3, [
+        ["Ref.", "Paper (year)", "What they did", "Result", "Gap we found → what we did"],
+        ["[1]", "Boll (1979)", "Spectral subtraction: estimate the noise from silence, then subtract it.", "Fast, no training.", "Needs silence and cannot measure clipping → we regress SNR from the whole clip."],
+        ["[3]", "Ephraim & Malah (1984)", "Statistical MMSE amplitude estimator.", "Strong DSP baseline.", "Denoise only → we add a clipped-fraction head."],
+        ["[4]", "Xu et al. (2014)", "DNN regression on log-power spectra.", "Big gain over DSP.", "Regression only, no measurement → our diagnoser writes real values."],
+        ["[5]", "Park & Lee (2017)", "U-Net predicts a cell-wise keep-mask.", "Strong denoising.", "A mask cannot restore clip phase → our declipper edits the waveform."],
+        ["[7][8]", "Valentini-Botinhao (2016); Thiemann (2013)", "VoiceBank-DEMAND benchmark: four fixed SNRs, bundled noisy files.", "Standard benchmark.", "Fixed levels, hidden damage → we mix continuous SNR 0–30 dB with exact labels."],
+        ["[9]", "Kitic et al. (2015)", "A-SPADE sparse declipping.", "Good at full-scale clipping.", "Only flat-tops at 1.0 → we test realistic 15–90% clipping."],
+    ], col_w=[0.8, 2.6, 3.55, 1.6, 4.1], size=10)
+    note = s.shapes.add_textbox(Inches(0.35), Inches(5.95), Inches(12.6), Inches(0.3))
+    nr = note.text_frame.paragraphs[0].add_run()
+    nr.text = "— = not reported in our setting. Full citations in the report (11 references); every row names the gap we found and what we built to close it."
+    nr.font.name = FONT
+    nr.font.size = Pt(10)
+    nr.font.color.rgb = GREY
     footer(s, n)
 
     # 4 — dataset sources
