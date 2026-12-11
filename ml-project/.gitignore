@@ -33,3 +33,5 @@ outputs/*
 
 # Third-party design template (8.7 MB); the built deck is committed instead.
 docs/assets/template.pptx
+
+*.mp4
